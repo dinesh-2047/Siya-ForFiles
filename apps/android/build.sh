@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-# Run from the project root after generating apps/web/out/ with npm run build.
+# Run from the project root after generating apps/web/out/ with npm run build:app.
 sdk="${ANDROID_HOME:-$HOME/Android/Sdk}"
 tools="${BUILD_TOOLS:-$sdk/build-tools/35.0.0}"
 api="${ANDROID_JAR:-$sdk/platforms/android-35/android.jar}"

@@ -1,6 +1,6 @@
 # Offline applications · 0.2.0 preview
 
-Start from the repository root with Node 24, npm and curl. Run `npm ci` and `npm run build` before packaging. This downloads build dependencies and verifies the local speech model. For a disconnected rebuild, prepare the model first with `npm run voice -- /path/to/vosk-model-small-en-us-0.15.zip` and cache npm and Electron downloads. An optional `ELECTRON_ZIP_DIR` can contain official Electron 45.8.2 archives named electron-v45.8.2-PLATFORM-ARCH.zip. Verify those against the upstream SHASUMS256.txt.
+Start from the repository root with Node 24, npm and curl. Run `npm ci` and `npm run build:app` before packaging. This downloads build dependencies and verifies the local speech model. For a disconnected rebuild, prepare the model first with `npm run voice -- /path/to/vosk-model-small-en-us-0.15.zip` and cache npm and Electron downloads. An optional `ELECTRON_ZIP_DIR` can contain official Electron 45.8.2 archives named electron-v45.8.2-PLATFORM-ARCH.zip. Verify those against the upstream SHASUMS256.txt.
 
 The packaging scripts embed `apps/web/out` into the applications. No Vercel deployment, Node installation, local server or account is required at runtime. In Voice setup, **Install offline English** activates a private copy of the bundled model. Removing that copy leaves the original bundled file intact. Each application has its own local preferences and optional drafts.
 
@@ -36,6 +36,6 @@ Open Siya-Android.apk on Android 8+ with a current Android System WebView. The l
 
 ## iPhone and iPad
 
-Use the production web app in Safari, then Share → Add to Home Screen. Open the installed app while online, wait for **Web tools cached** in Privacy and activate English separately if desired. Confirm a cold start in airplane mode. iOS can evict site data. There is no signed IPA in this preview.
+The website only contains downloads and documentation. There is no signed IPA in the preview. The iOS source target embeds the offline tool bundle and requires Apple signing.
 
 The alternate Tauri 2 project remains under apps/native. Follow the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) with stable Rust. Run `npm run native -- dev` or `npm run native -- build` on a desktop host. For iOS, use macOS, Xcode, CocoaPods and Rust iOS targets, then `node scripts/mobile.mjs ios`, configure the development team and signing, and run `npm run package:ios`. Generated projects are local and ignored. Check microphone descriptions, file access and signing on a real device. These targets are experimental and separate from the Electron and Android installers.

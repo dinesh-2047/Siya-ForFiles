@@ -4,7 +4,7 @@ Local run on Linux x64 with two CPU equivalents and an 8 GiB container limit. No
 
 | Check | Observed result |
 | --- | --- |
-| npm run lint, npm run build | Clean lint and static export |
+| npm run lint, npm run build:app | Clean lint and static export |
 | npm test | 17 passed. Exact byte boundaries, non-integer targets, page selections, file names, intent clarification, pack rules and ZIP contents |
 | OFFLINE=1 npm run e2e | 16 passed. Includes locked and unlocked Orbit and notch, typed commands, tray parking, 320–1440 px viewport checks, invalid documents, 100 pages and offline actions |
 | Three-file merge | PDF.js independently reopened the download and checked C, A, B content in order and three pages under the ceiling |
@@ -12,6 +12,10 @@ Local run on Linux x64 with two CPU equivalents and an 8 GiB container limit. No
 | Offline OCR | Read LOCAL DOCUMENT from the generated PNG, added a visual date mark in preview, merged and downloaded offline |
 | Voice | Two synthetic positive trials and one unrelated utterance in the full run. Two wakes, one recognized “open Studio”, no wake from “hello friend”. Empty tray stayed open after 10 seconds. Locked tray retained the original file and 200 KB. One observed warm wake took about 1.36 s from scheduled audio onset to visible notch. Initial model loading and audio pre-roll took about 9.3 s through first visible wake. Small synthetic sample, no human accuracy or latency claim. No isolated model memory measurement. |
 | Windows | Cargo check and cross-linked x86_64-pc-windows-gnu custom-protocol development build. No Windows execution. The new preview uses a separate Electron installer. Native tests are provided for a compatible host. |
+
+## Distribution website
+
+Run `npm run build && npm run test:site` to test the public build. Six browser tests check platform links, documentation, narrow layouts and the absence of processing routes. The offline package workflow builds from source separately from the site. Its checksums refer to the GitHub release. Local test builds can differ in build ID, signature and archive timestamps.
 
 ## Packaged preview
 

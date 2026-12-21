@@ -1,11 +1,14 @@
 # Implementation notes
 
-Next.js exports a shared static client. Electron serves it from app.asar through a local HTTPS protocol handler. Android WebView intercepts the same internal origin and reads APK assets. Each starts with the bundled app offline. The optional Tauri host also embeds static files. The browser uses the root service worker in production. There is no account, remote processing endpoint or telemetry SDK.
+The site in apps/site is a separate static build. It has no document tools, microphone access or processing routes. A retirement worker clears only the previous public build’s asset caches. It leaves local drafts alone and unregisters itself. GitHub Releases serves versioned binaries and checksums.
+
+For the installed apps, Next.js exports a shared static client. Electron serves it from app.asar through a local HTTPS protocol handler. Android WebView intercepts the same internal origin and reads APK assets. Each starts with the bundled app offline. The optional Tauri host also embeds static files. The separate local browser test harness uses a service worker. There is no account, remote processing endpoint or telemetry SDK.
 
 ## Runtime boundaries
 
 | Directory | Responsibility |
 | --- | --- |
+| apps/site | Public downloads, platform selection and documentation |
 | apps/web | Shell, offline manifest, event routing, native feature detection and original artwork |
 | apps/desktop | Electron main process, isolated preload, tray, pointer hit regions, file writes and Windows gesture helper |
 | apps/android | Java Activity, asset interception, permission handling and document picker |

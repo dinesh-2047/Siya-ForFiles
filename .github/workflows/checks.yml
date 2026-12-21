@@ -20,9 +20,10 @@ jobs:
       - run: npm run lint && npm test
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - run: npx playwright install --with-deps chromium
-      - run: npm run fixtures && npm run build
+      - run: npm run build && npm run test:site
+      - run: npm run fixtures && npm run build:app
       - run: |
-          npm start &
+          npm run start:app &
           curl -sSf --retry 10 --retry-connrefused http://localhost:3000/ > /dev/null
           OFFLINE=1 npm run e2e
   shell:
@@ -35,6 +36,6 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npm run build
+      - run: npm run build:app
       - run: cargo test --lib --locked --manifest-path apps/native/Cargo.toml
       - run: cargo build --locked --features custom-protocol --manifest-path apps/native/Cargo.toml

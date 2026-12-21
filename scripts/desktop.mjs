@@ -3,7 +3,7 @@ import path from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { rmSync, cpSync, existsSync, mkdirSync, mkdtempSync } from 'node:fs'
 const [platform = process.platform, arch = process.arch] = process.argv.slice(2)
-if (!existsSync('apps/web/out/index.html')) throw Error('Run npm run build first.')
+if (!existsSync('apps/web/out/index.html')) throw Error('Run npm run build:app first.')
 mkdirSync('build', { recursive: true })
 if (platform === 'win32') {
   execFileSync(
