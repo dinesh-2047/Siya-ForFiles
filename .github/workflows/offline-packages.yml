@@ -1,0 +1,92 @@
+name: Build offline preview
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing empty draft prerelease tag
+        type: string
+        required: true
+        default: v0.2.0
+permissions:
+  contents: read
+concurrency:
+  group: offline-preview
+  cancel-in-progress: false
+jobs:
+  package:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci && npm test
+      - name: Prepare cross-compilers
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y nsis gcc-mingw-w64-x86-64
+          curl -fsSL --retry 3 https://github.com/indygreg/apple-platform-rs/releases/download/apple-codesign/0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl.tar.gz -o sign.tar.gz
+          echo 'dbe85cedd8ee4217b64e9a0e4c2aef92ab8bcaaa41f20bde99781ff02e600002  sign.tar.gz' | sha256sum -c -
+          tar -xf sign.tar.gz
+          echo "RCODESIGN=$PWD/apple-codesign-0.29.0-x86_64-unknown-linux-musl/rcodesign" >> "$GITHUB_ENV"
+          if ! test -x "$ANDROID_HOME/build-tools/35.0.0/aapt2" || ! test -f "$ANDROID_HOME/platforms/android-35/android.jar"; then
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;35.0.0" "platforms;android-35"
+          fi
+      - name: Bundle offline client
+        run: npm run build:app
+      - name: Package Android with a one-time preview signature
+        run: |
+          export SIYA_KEYSTORE="$RUNNER_TEMP/preview.p12"
+          export SIYA_STOREPASS=$(openssl rand -hex 24)
+          echo "::add-mask::$SIYA_STOREPASS"
+          keytool -genkeypair -keystore "$SIYA_KEYSTORE" -alias siya -storepass:env SIYA_STOREPASS -storetype PKCS12 -keyalg RSA -keysize 3072 -validity 10500 -dname "CN=Siya preview"
+          npm run package:android
+      - name: Package desktops
+        run: |
+          npm run package:windows &
+          win=$!
+          npm run package:linux &
+          linux=$!
+          npm run package:macos
+          wait "$linux"
+          wait "$win"
+      - name: Check package contents and write checksums
+        run: |
+          python3 scripts/verify-bundles.py
+          cd release
+          sha256sum *.apk *.deb *.zip *.exe > SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: preview
+          compression-level: 0
+          retention-days: 2
+          path: |
+            release/*.apk
+            release/*.deb
+            release/*.zip
+            release/*.exe
+            release/SHA256SUMS.txt
+  attach:
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: preview
+      - name: Attach files to draft without publishing
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          test "$(gh release view "$TAG" --json isDraft,isPrerelease,assets --jq '.isDraft and .isPrerelease and (.assets | length == 0)')" = true
+          sha256sum -c SHA256SUMS.txt
+          gh release upload "$TAG" *.exe *.zip *.deb *.apk SHA256SUMS.txt

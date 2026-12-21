@@ -57,6 +57,7 @@
     "package:macos": "node scripts/desktop.mjs darwin arm64 && bash scripts/mac.sh arm64 && node scripts/desktop.mjs darwin x64 && bash scripts/mac.sh x64",
     "source": "git archive --format=zip -o Siya-source.zip HEAD",
     "package:android": "bash apps/android/build.sh",
-    "package:ios": "npm run native -- ios build"
+    "package:ios": "npm run native -- ios build",
+    "build:app": "node scripts/setup.mjs && next build apps/web --webpack && node scripts/offline.mjs"
   }
 }
