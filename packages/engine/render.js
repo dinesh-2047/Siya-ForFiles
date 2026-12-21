@@ -4,7 +4,7 @@ let pdfjs
 export async function reader(file) {
   pdfjs ||= await import('pdfjs-dist/build/pdf.mjs')
   pdfjs.GlobalWorkerOptions.workerSrc = '/runtime/pdf.worker.min.mjs'
-  const root = location.origin + '/runtime/'
+  const root = new URL('/runtime/', location.href).href
   const task = pdfjs.getDocument({
     data: await bytes(file),
     isEvalSupported: false,

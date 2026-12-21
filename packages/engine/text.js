@@ -4,7 +4,7 @@ import { asDoc } from './document'
 import { pdfFile } from './fit'
 export async function ocrWorker(language) {
   const { createWorker } = await import('tesseract.js')
-  const root = location.origin + '/runtime/'
+  const root = new URL('/runtime/', location.href).href
   return createWorker(language, 1, {
     langPath: root,
     workerPath: root + 'worker.min.js',

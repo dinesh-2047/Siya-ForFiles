@@ -201,7 +201,7 @@ export function add(files, id = state.task.id) {
     ...t.files,
     ...Array.from(files, (file) => ({
       file,
-      id: crypto.randomUUID(),
+      id: crypto.randomUUID?.() ?? crypto.getRandomValues(new Uint32Array(4)).join('-'),
       size: file.size,
       name: file.name,
     })),

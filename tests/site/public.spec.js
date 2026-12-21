@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test'
 import { binaries, platforms } from '../../apps/site/releases.mjs'
-test('The public site only contains docs and downloads', async ({ page, request }) => {
+test('The public site only contains docs and downloads', async ({ page }) => {
   const errors = []
   page.on('pageerror', (error) => errors.push(error.message))
   page.on('requestfailed', (r) => errors.push(r.url()))
@@ -23,6 +23,7 @@ test('The public site only contains docs and downloads', async ({ page, request 
   expect(
     await page.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length),
   ).toBe(0)
+  expect(errors).toEqual([])
   for (const path of [
     '/runtime/english.tar.gz',
     '/runtime/pdf.worker.min.mjs',
@@ -31,9 +32,10 @@ test('The public site only contains docs and downloads', async ({ page, request 
     '/app',
     '/studio',
   ]) {
-    expect((await request.head(path)).status()).toBe(404)
+    expect(
+      await page.evaluate(async (p) => (await fetch(p, { method: 'HEAD' })).status, path),
+    ).toBe(404)
   }
-  expect(errors).toEqual([])
 })
 for (const [ua, os, width] of [
   ['Windows NT 10.0; Win64; x64', 'windows', 1440],
@@ -71,6 +73,8 @@ for (const [ua, os, width] of [
     if (width < 780) await page.locator('.menu').click()
     await page.getByRole('link', { name: 'Documentation', exact: true }).click()
     await expect(page.locator('#install')).toBeVisible()
+    await page.waitForLoadState('load')
+    await page.evaluate(() => document.fonts.ready)
     expect(await page.evaluate(() => document.body.scrollWidth)).toBeLessThanOrEqual(width)
     await page.close()
   })

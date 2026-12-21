@@ -4,6 +4,21 @@ import { bytes, safe } from '../engine/rules'
 const notice = (notice) => update({ notice })
 const pick = () => document.getElementById('files').click()
 
+async function appleSave(file) {
+  const bridge = window.webkit.messageHandlers.siyaExport
+  await bridge.postMessage({ action: 'begin', name: safe(file.name), size: file.size })
+  try {
+    for (let i = 0; i < file.size; i += 49152) {
+      const chunk = new Uint8Array(await file.slice(i, i + 49152).arrayBuffer())
+      await bridge.postMessage({ action: 'append', data: btoa(String.fromCharCode(...chunk)) })
+    }
+    await bridge.postMessage({ action: 'finish' })
+  } catch (error) {
+    await bridge.postMessage({ action: 'cancel' })
+    throw error
+  }
+}
+
 async function androidSave(file) {
   const api = window.siyaAndroid
   if (!api.begin(safe(file.name), file.type || 'application/octet-stream')) throw Error()
@@ -45,7 +60,7 @@ export function init() {
   const api = window.siyaDesktop
   if (!api) {
     window.siyaPause = () => read().stopVoice?.()
-    update({ bridge: { pick, save: androidSave }, offline: true })
+    update({ bridge: { pick, save: window.siyaAndroid ? androidSave : appleSave }, offline: true })
     view('orbit')
     return
   }

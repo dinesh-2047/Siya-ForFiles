@@ -8,7 +8,7 @@ import { gestures, excludes } from '../../../packages/quick-access/gestures'
 import { Workspace, Dialogs } from '../../../packages/ui/workspace'
 function init() {
   start()
-  if (window.siyaDesktop || window.siyaAndroid) {
+  if (window.siyaDesktop || window.siyaAndroid || window.webkit?.messageHandlers?.siyaExport) {
     import('../../../packages/quick-access/offline').then((m) => m.init())
   } else if (window.__TAURI_INTERNALS__)
     import('../../../packages/quick-access/native').then((m) => m.init())
