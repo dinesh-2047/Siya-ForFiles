@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=22.13"
+    "node": "24.x"
   },
   "dependencies": {
     "@fontsource-variable/geist": "^5.3.1",
@@ -28,12 +28,15 @@
     "vosk-browser": "^0.0.8"
   },
   "devDependencies": {
+    "@electron/packager": "^20.3.1",
     "@playwright/test": "^1.66.1",
     "@tailwindcss/postcss": "^4.3.5",
     "@tauri-apps/cli": "^2.13.1",
+    "7zip-bin": "^5.2.0",
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.5.3",
     "prettier": "^3.10.3",
+    "resedit": "^3.1.1",
     "sharp": "^0.35.6",
     "tailwindcss": "^4.3.5",
     "vitest": "^5.1.2"
@@ -49,11 +52,11 @@
     "lint": "eslint apps/web/app packages tests",
     "native": "cd apps/native && tauri",
     "fixtures": "node scripts/fixtures.mjs",
-    "package:windows": "npm run native -- build --bundles nsis",
-    "package:linux": "npm run native -- build --bundles deb,appimage",
-    "package:macos": "npm run native -- build --bundles app,dmg",
+    "package:windows": "node scripts/desktop.mjs win32 x64 && node scripts/installer.mjs",
+    "package:linux": "node scripts/desktop.mjs linux x64 && bash scripts/deb.sh",
+    "package:macos": "node scripts/desktop.mjs darwin arm64 && bash scripts/mac.sh arm64 && node scripts/desktop.mjs darwin x64 && bash scripts/mac.sh x64",
     "source": "git archive --format=zip -o Siya-source.zip HEAD",
-    "package:android": "npm run native -- android build --apk",
+    "package:android": "bash apps/android/build.sh",
     "package:ios": "npm run native -- ios build"
   }
 }

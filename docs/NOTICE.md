@@ -16,3 +16,5 @@ Siya uses dependencies under their own licenses. See package-lock.json and apps/
 | Vitest, Playwright, Sharp, FFmpeg | Development and tests only. No FFmpeg binary or speaker recording is shipped |
 
 The original folded S, folder, trails and paper elements are SVG drawings. The UI UX Pro Max skill guided the design review. Its database and scripts are not part of the application. Verify native transitive licenses, platform SDK requirements and store terms before a public binary release. No domain, trademark or store availability is implied.
+
+Desktop bundles use Electron 45.8.2 under MIT with Chromium notices included. Desktop and Android packaging scripts, manifest and asset loading adapt [TimeBranch](https://github.com/dinesh-2047/timebranch) under [its MIT license](TimeBranch-LICENSE.txt). Electron Packager, 7zip-bin, resedit, NSIS, Apple codesign tools and Android SDK build tools are used for packaging. The WebView2 notes above concern the alternate Tauri build.

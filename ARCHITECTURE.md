@@ -1,12 +1,14 @@
 # Implementation notes
 
-The website is the application. Next.js App Router pre-renders a client entry and exports static files. The Tauri webview loads those files. The browser uses the root service worker in production. There is no account, remote processing endpoint or telemetry SDK.
+Next.js exports a shared static client. Electron serves it from app.asar through a local HTTPS protocol handler. Android WebView intercepts the same internal origin and reads APK assets. Each starts with the bundled app offline. The optional Tauri host also embeds static files. The browser uses the root service worker in production. There is no account, remote processing endpoint or telemetry SDK.
 
 ## Runtime boundaries
 
 | Directory | Responsibility |
 | --- | --- |
 | apps/web | Shell, offline manifest, event routing, native feature detection and original artwork |
+| apps/desktop | Electron main process, isolated preload, tray, pointer hit regions, file writes and Windows gesture helper |
+| apps/android | Java Activity, asset interception, permission handling and document picker |
 | apps/native | One Tauri window, optional desktop tray, global shortcut, login integration, file dialogs and Windows mouse adapter |
 | packages/ui | Shared React views, signature canvas, comparison, application rules and settings |
 | packages/session | External snapshot store with per-task references, bounded undo history, parked tasks and AbortControllers |
@@ -27,7 +29,10 @@ For mixed inputs and series operations, the requested size applies to the final 
 
 ## Privacy and trust
 
-- Source files are read as local File objects. Browser saves use short-lived object URLs. Native saves request a new path, reject existing destinations and compare written bytes. Only user-authorized picker and drop paths are intended to be readable. The native shell executes no document macros, embedded scripts or arbitrary commands.
+- Source files are read as local File objects. Browser saves use short-lived object URLs. Desktop saves request a new path, reject existing destinations and compare written bytes. Only user-authorized picker and drop paths are intended to be readable. The native shell executes no document macros, embedded scripts or arbitrary commands.
 - The service worker caches a build-time allowlist of application assets only. The optional English pack is installed into IndexedDB after a SHA-256 check. Microphone buffers are transient and never sent to an API. No audio files or transcripts are saved by the voice adapter. The host browser controls permission persistence.
 - Preferences and manually saved recipe fields use localStorage. A single opt-in draft uses IndexedDB. It stores inputs and options, excluding signature and watermark images. Drafts and recipes are not encrypted. Remove them from Sessions on a shared machine. Private mode masks visible names, thumbnails and recognized output, and does not protect files on disk. There is no automatic recovery or account synchronization.
 - File extensions alone are insufficient. The readers inspect bytes, deny protected PDFs, constrain page counts and canvas dimensions, and limit aggregate imports and ZIP expansion. These checks cannot protect against every malicious or malformed file. Do not treat this build as a hardened sandbox for hostile inputs. Metadata cleanup is partial. Irreversible redaction is unavailable.
+
+
+Desktop IPC checks the main frame and local origin. The sandboxed renderer has no Node access. The app blocks external web requests and arbitrary navigation. The optional model bridge reads a single fixed file. A generated worker URL limits Vosk dynamic code generation to the dedicated worker in packaged shells. The Android bridge receives bounded chunks and stages one private cache file for export through a user-selected document provider. It removes the temporary file after transfer or cancellation and checks for leftovers at startup. Android does not independently read back provider output.

@@ -392,13 +392,19 @@ export function Home() {
               this device
             </p>
           </div>
-          <button className="hint" onClick={() => view('notch')}>
-            <span>Tap</span>
-            <kbd>
-              <Space size={16} /> Space
-            </kbd>{' '}
-            twice to open the notch <ArrowUpRight size={15} />
-          </button>
+          <div className="launchers">
+            <button className="hint" onClick={() => view('notch')}>
+              <span>Tap</span>
+              <kbd>
+                <Space size={16} /> Space
+              </kbd>{' '}
+              twice to open the notch <ArrowUpRight size={15} />
+            </button>
+            <button className="openDial" onClick={() => view('orbit')}>
+              <Orbit size={18} />
+              Open Orbit
+            </button>
+          </div>
         </section>
         <Directory />
         <section className="recipes">

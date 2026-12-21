@@ -7,6 +7,7 @@ export async function available() {
   return !!(await get(key))
 }
 export async function install(input) {
+  if (!input && window.siyaDesktop) input = new Blob([await window.siyaDesktop.english()])
   if (!input) {
     const response = await fetch('/runtime/english.tar.gz')
     if (!response.ok)

@@ -1,3 +1,4 @@
+import { OrbitDial } from './orbit'
 import { useEffect, useRef, useState } from 'react'
 import {
   GripHorizontal,
@@ -57,7 +58,7 @@ import { VoiceSetup } from '../voice/setup'
 function Toolbar({ studio, orbit, drag }) {
   const { pin, task: t, desktop, bridge } = useApp()
   return (
-    <div className="bar">
+    <div className="bar" data-surface="">
       {studio ? (
         <Brand />
       ) : (
@@ -243,13 +244,18 @@ export function Workspace() {
   }, [orbit, prefs.wheel])
   useEffect(() => {
     if (!el.current || (!t.result && !t.error)) return
-    const scroller = el.current.querySelector('.inside'),
+    const scroller = el.current.querySelector('.inspector') || el.current.querySelector('.inside'),
       item = scroller.querySelector(t.error ? '[role=alert]' : '.result')
     if (item)
       scroller.scrollTop +=
         item.getBoundingClientRect().top - scroller.getBoundingClientRect().top - 20
   }, [t.result, t.error])
   const circle = orbit && !prefs.list
+  useEffect(() => {
+    if (!desktop || !bridge.layout) return
+    const redraw = () => bridge.layout(v, !!(more || t.settings.tool || t.error), prefs.list)
+    redraw()
+  }, [desktop, bridge, v, more, t.settings.tool, t.error, prefs.list])
   useEffect(() => {
     if (studio || desktop) return
     const box = el.current
@@ -265,8 +271,11 @@ export function Workspace() {
               orbit || p === 'Floating' ? innerHeight / 2 : 0,
             ]
       set([
-        Math.min(Math.max(0, innerWidth - w), Math.max(0, x - w / 2)),
-        Math.min(Math.max(0, innerHeight - h), Math.max(0, y - h / 2)),
+        Math.min(
+          Math.max(0, innerWidth - w),
+          Math.max(0, x - (circle && pos ? Math.min(216, w / 2) : w / 2)),
+        ),
+        Math.min(Math.max(0, innerHeight - h), Math.max(0, y - (circle && pos ? 274 : h / 2))),
       ])
     }
     const ro = new ResizeObserver(place)
@@ -277,7 +286,7 @@ export function Workspace() {
       ro.disconnect()
       window.removeEventListener('resize', place)
     }
-  }, [studio, desktop, orbit, pos, prefs.placement])
+  }, [studio, desktop, orbit, pos, prefs.placement, circle])
   useEffect(() => {
     if (desktop)
       bridge.pin(pin).catch(() => update({ notice: 'Pin unavailable in this environment.' }))
@@ -312,7 +321,7 @@ export function Workspace() {
   if (studio) return <Studio />
   const drag = (e) => {
     if (pin) return
-    if (desktop) return bridge.drag()
+    if (desktop) return bridge.drag(e)
     const r = el.current.getBoundingClientRect(),
       dx = r.x + r.width / 2 - e.clientX,
       dy = r.y + r.height / 2 - e.clientY
@@ -341,7 +350,7 @@ export function Workspace() {
         (xy?.[1] ? 'floatingPanel' : '')
       }
       style={{
-        width: orbit ? 690 : prefs.size,
+        width: circle ? (more || t.settings.tool || t.error ? 790 : 432) : prefs.size,
         ...(!desktop && xy ? { left: xy[0], top: xy[1], transform: 'none' } : {}),
       }}
       onWheel={(e) => {
@@ -354,35 +363,58 @@ export function Workspace() {
       <Toolbar orbit={orbit} drag={drag} />
       <div className="inside">
         <div className="stack">
-          <div className="dial">
-            <ToolButtons list={fav} />
-            <button className="add" onClick={choose}>
-              {circle && t.files.length > 0 && !prefs.privacy ? (
-                <PageImage file={t.files[0].file} />
-              ) : (
+          {circle ? (
+            <OrbitDial />
+          ) : (
+            <div className="dial">
+              <ToolButtons list={fav} />
+              <button className="add" onClick={choose}>
                 <Plus size={20} />
+                <b>Add files</b>
+                <small>
+                  {dragging
+                    ? 'Release to add'
+                    : t.files.length
+                      ? fmt(total(t.files))
+                      : 'or drop here'}
+                </small>
+              </button>
+            </div>
+          )}
+          {circle && (
+            <div className="orbitShelf" data-surface="">
+              <Tray />
+              <Commands />
+              <History />
+            </div>
+          )}
+          {!circle && (
+            <>
+              {more && <ToolButtons cls="moreTools" list={tools.filter((t) => !fav.includes(t))} />}
+              <Tray />
+              <Commands />
+              <History />
+              {(!t.files.length || t.files.some((f) => f.name.startsWith('Siya sample '))) && (
+                <button className="muted" onClick={sample}>
+                  {t.files.length ? 'Add another sample' : 'Try a sample'}
+                </button>
               )}
-              <b>Add files</b>
-              <small>
-                {dragging
-                  ? 'Release to add'
-                  : t.files.length
-                    ? fmt(total(t.files))
-                    : 'or drop here'}
-              </small>
-            </button>
-          </div>
-          {more && <ToolButtons cls="moreTools" list={tools.filter((t) => !fav.includes(t))} />}
-          <Tray />
-          <Commands />
-          <History />
-          {(!t.files.length || t.files.some((f) => f.name.startsWith('Siya sample '))) && (
-            <button className="muted" onClick={sample}>
-              {t.files.length ? 'Add another sample' : 'Try a sample'}
-            </button>
+            </>
           )}
         </div>
-        <Controls />
+        {circle ? (
+          (more || t.settings.tool || t.error || t.job || t.result) && (
+            <div className="inspector" data-surface="">
+              {more ? (
+                <ToolButtons cls="moreTools" list={tools.filter((name) => !fav.includes(name))} />
+              ) : (
+                <Controls />
+              )}
+            </div>
+          )
+        ) : (
+          <Controls />
+        )}
       </div>
     </section>
   )
@@ -647,6 +679,7 @@ export function Dialogs() {
         {d === 'Tools' && <Directory all />}
         {d === 'Menu' && (
           <>
+            <button onClick={() => view('orbit')}>Open Orbit</button>
             {['Tools', 'Quick access', 'Privacy'].map((t) => (
               <button key={t} onClick={() => modal(t)}>
                 {t}

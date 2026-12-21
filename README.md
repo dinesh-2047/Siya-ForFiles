@@ -2,7 +2,13 @@
 
 A local document toolkit. Collect files from different folders, set a byte limit, preview a real candidate, then save a new copy. No account or document server.
 
-**Development build.** Tested in Chromium on Linux. The Windows x64 shell cross-compiles. The Explorer, microphone and mobile hardware checks are still open. See the [capability matrix](docs/CAPABILITIES.md) before relying on a feature.
+**Offline application preview** · Windows x64 Setup, macOS Apple silicon and Intel apps, Linux amd64 DEB and Android APK. Each package includes the document tools, OCR data and optional English voice model. Open Siya directly into Orbit. Drop three files, lock the dial, choose Merge PDF and save a copy.
+
+[Installation and build guide](docs/BUILD.md) · [Verified features and limitations](docs/CAPABILITIES.md) · [Test results](docs/TESTING.md)
+
+Desktop and Android run without hosting. On iPhone and iPad, install the web app from Safari after loading it online. No signed iOS binary is provided.
+
+![Siya Orbit showing a locked three-file merge](docs/Orbit.png)
 
 ## Run
 
@@ -21,6 +27,8 @@ Open http://localhost:3000. The first build prepares a local English speech arch
 npm run build
 npm start
 ```
+
+For Vercel, keep the repository root as the project root. The checked-in vercel.json selects a static build with framework detection disabled and publishes `apps/web/out`. Remove any dashboard overrides pointing to `.next`. Next builds in apps/web and exports a static site. The desktop and mobile packages do not depend on this deployment.
 
 Stop the development server first. Deploy the contents of `apps/web/out` at an HTTPS origin root. Serve .mjs as JavaScript, .wasm as application/wasm and .gz as raw binary without automatic decompression. Use short caching for sw.js and index.html. No API routes or runtime environment variables are needed. Install from the browser menu or the Install action where supported. Wait for **Privacy → Web tools cached** before disconnecting. Offline caching runs on the production build only. Clear site data to remove all browser storage.
 

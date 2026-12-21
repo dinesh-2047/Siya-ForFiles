@@ -1,4 +1,5 @@
 'use client'
+import { OrbitBackdrop } from '../../../packages/ui/orbit'
 import { dropped } from '../../../packages/quick-access/drop'
 import { useEffect } from 'react'
 import { Home, Tab } from '../../../packages/ui/home'
@@ -7,7 +8,9 @@ import { gestures, excludes } from '../../../packages/quick-access/gestures'
 import { Workspace, Dialogs } from '../../../packages/ui/workspace'
 function init() {
   start()
-  if (window.__TAURI_INTERNALS__)
+  if (window.siyaDesktop || window.siyaAndroid) {
+    import('../../../packages/quick-access/offline').then((m) => m.init())
+  } else if (window.__TAURI_INTERNALS__)
     import('../../../packages/quick-access/native').then((m) => m.init())
   else if (process.env.NODE_ENV === 'production' && 'serviceWorker' in navigator) {
     navigator.serviceWorker
@@ -26,7 +29,7 @@ function init() {
       update({ install: e })
     },
     beforeunload: (e) => {
-      if ([read().task, ...read().parked].some((t) => t.files.length)) {
+      if (!read().desktop && [read().task, ...read().parked].some((t) => t.files.length)) {
         e.preventDefault()
         e.returnValue = true
       }
@@ -56,7 +59,7 @@ function init() {
         } else if (!pin) view(v === 'studio' ? 'notch' : 'home')
       }
       if (
-        !read().desktop &&
+        (!read().desktop || !read().prefs.globalKey) &&
         e.code === 'Space' &&
         (e.ctrlKey || e.metaKey) &&
         e.shiftKey &&
@@ -121,6 +124,7 @@ export default function Page() {
         }}
       />
       {!desktop && v !== 'studio' && <Home />}
+      {!desktop && <OrbitBackdrop />}
       {['home', 'mini'].includes(v) ? <Tab /> : <Workspace />}
       <Dialogs />
       {notice && (

@@ -1,0 +1,406 @@
+.launchers {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 17px;
+  margin: 15px auto 36px;
+}
+.launchers .hint {
+  margin: 0;
+  padding: 0 3px;
+}
+.openDial {
+  color: #693cce;
+  padding: 0 8px;
+  font-size: 14px;
+}
+.openDial svg {
+  transition: transform 0.35s;
+}
+.openDial:hover svg {
+  transform: rotate(85deg);
+}
+.orbitBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 11;
+  background: #1a15273d;
+  backdrop-filter: blur(5px);
+  animation: veil 0.2s;
+}
+@keyframes veil {
+  from {
+    opacity: 0;
+  }
+}
+.panel.arc {
+  --chrome: #1a1922;
+  --tile: #282731;
+  --rim: #484553;
+  --shell-shadow: 0 6px 16px #09061524;
+  background: none !important;
+  box-shadow: none;
+  border: none;
+  outline: none;
+  overflow: hidden;
+  animation: veil 0.19s ease-out;
+  border-radius: 0;
+  padding: 7px 6px 10px;
+  max-height: 100dvh;
+  gap: 9px;
+  pointer-events: none;
+}
+.arc.Paper {
+  --chrome: #fbf9f6;
+  --tile: #f2eeea;
+  --rim: #bdb6bb;
+}
+.arc.Contrast {
+  --chrome: black;
+  --tile: #151515;
+  --rim: #efefef;
+}
+.arc [data-surface] {
+  pointer-events: auto;
+}
+.arc .bar,
+.arc .inspector,
+.arc .orbitShelf {
+  background: var(--chrome);
+  border: 1px solid var(--rim);
+  box-shadow: var(--shell-shadow);
+  border-radius: 20px;
+}
+.arc .bar {
+  width: min(420px, 100%);
+  align-self: flex-start;
+  min-height: 48px;
+  padding: 1px 8px;
+  gap: 0;
+  border-radius: 24px;
+  justify-content: space-between;
+  flex-wrap: nowrap;
+}
+.arc .bar .handle {
+  padding: 0 3px;
+  gap: 3px;
+}
+.arc .bar button {
+  padding: 0 5px;
+}
+.arc .bar > span {
+  white-space: nowrap;
+  margin: 0;
+}
+.arc .inside,
+.desktop .arc .inside:has(.controls:not(:empty)) {
+  display: flex;
+  flex: 1;
+  gap: 12px;
+  min-height: 0;
+  align-items: flex-start;
+  padding: 0;
+  background: transparent;
+}
+.arc .inside > .stack {
+  width: 420px;
+  max-width: 100%;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 9px;
+}
+.arc .orbitShelf {
+  display: grid;
+  gap: 5px;
+  width: 100%;
+  padding: 9px 10px 3px;
+}
+.arc .orbitShelf .command {
+  border-radius: 14px;
+}
+.arc .tray {
+  min-width: 0;
+}
+.arc .inspector {
+  padding: 16px;
+  width: 100%;
+  min-width: 0;
+  max-height: calc(100dvh - 82px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  animation: rise 0.19s;
+}
+.arc .inspector .controls {
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+.arc .inspector .moreTools {
+  grid-template-columns: repeat(3, 1fr);
+}
+.arc .wheel {
+  position: relative;
+  width: min(410px, 100%, max(282px, calc(100dvh - 287px)));
+  aspect-ratio: 1;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 50% 49%, #7764a5 0%, var(--chrome) 40%, #0d0d13 72%);
+  border: 1px solid #615e6d;
+  border-radius: 50%;
+  box-shadow:
+    var(--shell-shadow),
+    inset 0 0 0 4px #ffffff09;
+}
+.wheel .rim {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.segment {
+  cursor: pointer;
+  outline: none;
+  --shade: var(--tint);
+}
+.segment > path {
+  fill: var(--tile);
+  stroke: var(--rim);
+  stroke-width: 1;
+  transition:
+    fill 0.18s,
+    stroke 0.18s;
+}
+.segment > .wedgeLabel {
+  color: var(--shade);
+  pointer-events: none;
+}
+.segment text {
+  font-family: 'Geist Variable', sans-serif;
+  fill: var(--ink);
+  font-weight: 550;
+  letter-spacing: -0.2px;
+}
+.Paper .segment {
+  --shade: #6436c8;
+}
+.segment:hover > path,
+.segment.hot > path {
+  fill: color-mix(in srgb, var(--tile), var(--shade) 18%);
+  stroke: var(--shade);
+}
+.segment[aria-pressed='true'] > path {
+  fill: var(--shade);
+  stroke: #ffffffb3;
+}
+.segment[aria-pressed='true'] text,
+.segment[aria-pressed='true'] .wedgeLabel {
+  fill: #171420;
+  color: #171420;
+}
+.Paper .segment[aria-pressed='true'] text,
+.Paper .segment[aria-pressed='true'] .wedgeLabel {
+  fill: white;
+  color: white;
+}
+.segment:focus-visible > path {
+  stroke: #ae80ff;
+  stroke-width: 4px;
+}
+.arc .wheel .nucleus {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: center;
+  justify-content: center;
+  width: 45%;
+  height: 45%;
+  margin: 0;
+  border-radius: 100%;
+  background: linear-gradient(150deg, #fff, #e6dcff);
+  color: #221b38;
+  border: 3px solid #cab6ff;
+  box-shadow:
+    0 0 0 3px #47396b,
+    0 0 30px #a07dff35;
+  transition: background 0.18s;
+  padding: 0;
+  container-type: inline-size;
+}
+.arc .wheel .nucleus:hover,
+.arc .collect .nucleus {
+  background: #dbffeb;
+  border-color: #85ecc1;
+}
+.wheel .nucleus b {
+  font-size: clamp(13px, 9cqi, 17px);
+  letter-spacing: -0.03em;
+}
+.wheel .nucleus canvas {
+  width: 25%;
+  height: 28%;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 3px #33245830);
+}
+.wheel .nucleus small {
+  color: #655a7b;
+  font-size: clamp(10px, 7cqi, 13px);
+}
+.folderOrb {
+  display: grid;
+  place-items: center;
+  border-radius: 15px;
+  width: 29%;
+  aspect-ratio: 1;
+  background: linear-gradient(145deg, #ad84ff, #683dd4);
+  margin-bottom: 2%;
+  box-shadow: 0 4px 9px #422b852b;
+}
+.folderOrb svg,
+.wheel .coreAdd svg {
+  color: white;
+}
+.folderOrb svg {
+  width: 65%;
+  height: 65%;
+}
+.coreAdd {
+  display: inline-flex;
+  align-items: center;
+  background: #29233e;
+  color: white;
+  border-radius: 20px;
+  gap: 4px;
+  padding: 5% 8%;
+  margin-top: 1%;
+  font-size: clamp(11px, 7.5cqi, 14px);
+}
+@keyframes fan {
+  from {
+    opacity: 0;
+    transform: rotate(-12deg) scale(0.92);
+  }
+}
+.wheel:not(.collect) .rim {
+  animation: fan 0.2s ease-out;
+}
+.arc.mirror .inside {
+  flex-direction: row-reverse;
+}
+.arc.mirror .bar {
+  align-self: flex-end;
+}
+body:has(.desktop),
+html:has(.desktop) {
+  background: transparent !important;
+}
+.desktop .arc.panel {
+  max-height: 100dvh;
+}
+.desktop .arc .inside {
+  display: flex;
+}
+@media (max-width: 755px) {
+  .arc .inside,
+  .arc.mirror .inside,
+  .desktop .arc .inside:has(.controls:not(:empty)) {
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    pointer-events: auto;
+  }
+  .arc .inspector {
+    flex: none;
+    max-height: none;
+  }
+  .arc .bar,
+  .arc.mirror .bar {
+    align-self: center;
+  }
+  .panel.arc {
+    max-width: min(444px, 100vw);
+    inset-inline: 0;
+    margin-inline: auto;
+  }
+  .arc .wheel {
+    width: min(390px, 100%, max(270px, calc(100dvh - 338px)));
+  }
+  .arc .bar > span {
+    display: none;
+  }
+  .arc .inside > .stack {
+    width: 100%;
+  }
+}
+@media (max-width: 500px) {
+  .launchers {
+    gap: 3px;
+    flex-wrap: wrap;
+    margin: 10px auto 18px;
+  }
+  .launchers .hint {
+    font-size: 12px;
+  }
+  .openDial {
+    font-size: 13px;
+    gap: 5px;
+  }
+  .arc:not(.desktop *) .bar .handle {
+    display: none;
+  }
+  .arc .bar {
+    padding: 1px 3px;
+  }
+  .arc .bar button[aria-label] {
+    min-width: 39px;
+  }
+  .arc .bar button[aria-pressed] {
+    min-width: 62px;
+  }
+  .arc .orbitShelf {
+    padding: 8px 5px 3px;
+  }
+  .arc .bar button {
+    gap: 4px;
+  }
+  .panel.arc:not(.desktop *) {
+    padding-bottom: max(10px, env(safe-area-inset-bottom));
+    max-height: 96dvh;
+  }
+}
+@media (max-width: 349px) {
+  .arc .bar button[aria-label] {
+    min-width: 36px;
+  }
+  .arc .bar button {
+    padding: 0;
+  }
+}
+.desktop .bar:not(:has([aria-pressed='true'])) .handle {
+  -webkit-app-region: drag;
+}
+.desktop .arc .bar > span {
+  display: none;
+}
+.desktop .arc .bar .handle {
+  display: flex;
+}
+@media (max-width: 500px) {
+  .panel.arc:not(.desktop *) {
+    top: auto !important;
+    bottom: 0;
+    max-height: calc(100dvh - 8px);
+  }
+  .arc .inside {
+    scroll-padding-bottom: 14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .arc * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

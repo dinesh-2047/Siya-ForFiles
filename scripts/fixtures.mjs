@@ -1,6 +1,7 @@
 import { PDFDocument } from 'pdf-lib'
-import { writeFileSync } from 'node:fs'
+import { writeFileSync, mkdirSync } from 'node:fs'
 import sharp from 'sharp'
+mkdirSync('tests/fixtures', { recursive: true })
 const data = Buffer.alloc(1200 * 1400 * 3)
 let seed = 42
 for (let i = 0; i < data.length; i++) {

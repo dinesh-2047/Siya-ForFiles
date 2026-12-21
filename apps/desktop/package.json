@@ -1,0 +1,8 @@
+{
+  "name": "siya",
+  "productName": "Siya",
+  "version": "0.2.0",
+  "main": "main.cjs",
+  "description": "Offline document tools for your files",
+  "author": "Siya"
+}

@@ -10,3 +10,9 @@ apps/web/public/runtime/
 .env*
 .DS_Store
 tests/fixtures/*.*
+/build/
+/release/
+*.p12
+*.jks
+*.keystore
+.vercel/

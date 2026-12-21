@@ -50,3 +50,18 @@ for (const [path, pkg] of Object.entries(manifest.packages)) {
   }
 }
 writeFileSync(out + 'NOTICE.txt', notices)
+// Give the bundled Emscripten worker its own URL so the host can scope
+// dynamic code generation to that worker without relaxing the app page.
+const vosk = readFileSync(out + 'vosk.js', 'utf8')
+const prefix = "var WorkerFactory = createBase64WorkerFactory('"
+const begin = vosk.indexOf(prefix)
+const end = vosk.indexOf("'", begin + prefix.length)
+const line = vosk.indexOf('\n', end)
+if (begin < 0 || end < 0 || line < 0) throw Error('Check the Vosk worker packaging format')
+writeFileSync(out + 'vosk.worker.js', Buffer.from(vosk.slice(begin + prefix.length, end), 'base64'))
+writeFileSync(
+  out + 'vosk.js',
+  vosk.slice(0, begin) +
+    "function WorkerFactory(options){return new Worker('/runtime/vosk.worker.js',options)}" +
+    vosk.slice(line),
+)

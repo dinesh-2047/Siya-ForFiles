@@ -1,31 +1,41 @@
-# Packaging Siya
+# Offline applications · 0.2.0 preview
 
-The root npm lockfile and apps/native/Cargo.lock pin the tested dependency graph. Use Node 24, npm 11 and stable Rust. Tested with rustc 1.100.1, the Windows GNU target and MinGW GCC 14. The Tauri 2 CLI runs in apps/native via `npm run native -- <command>`. For desktop development use `npm run native -- dev`. Web assets are always the same Next static export.
+Start from the repository root with Node 24, npm and curl. Run `npm ci` and `npm run build` before packaging. This downloads build dependencies and verifies the local speech model. For a disconnected rebuild, prepare the model first with `npm run voice -- /path/to/vosk-model-small-en-us-0.15.zip` and cache npm and Electron downloads. An optional `ELECTRON_ZIP_DIR` can contain official Electron 45.8.2 archives named electron-v45.8.2-PLATFORM-ARCH.zip. Verify those against the upstream SHASUMS256.txt.
 
-Follow the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) for the host. Run `npm ci` from the repository root before these steps.
+The packaging scripts embed `apps/web/out` into the applications. No Vercel deployment, Node installation, local server or account is required at runtime. In Voice setup, **Install offline English** activates a private copy of the bundled model. Removing that copy leaves the original bundled file intact. Each application has its own local preferences and optional drafts.
 
-| Target | Build steps | Runtime requirements and limits |
+## Desktop
+
+| Target | Package command and build tools | Installation |
 | --- | --- | --- |
-| Windows x64 | Install Visual Studio C++ build tools and Rust MSVC. Run `npm run package:windows`. | Target Windows 10/11 and a current Evergreen WebView2. The portable engineering build needs WebView2Loader.dll beside siya.exe. Extract the ZIP before launching. Local packaging produces an unsigned NSIS installer. |
-| macOS | Install Xcode tools and Rust. Run `npm run package:macos`. | Target recent Sonoma or newer with a current WebKit. Review microphone descriptions and signing entitlements. Test each Intel or ARM build separately. |
-| Linux | Install WebKitGTK 4.1 development packages, appindicator, librsvg, OpenSSL and build tools per Tauri. Run `npm run package:linux`. | Target Ubuntu 24.04 or similar. Test X11 and Wayland separately. Compositor rules can override position, shortcut and pin requests. |
-| Android | Install Android Studio SDK, NDK, JDK 17 and Rust Android targets. Set JAVA_HOME, ANDROID_HOME and NDK_HOME. Run `node scripts/mobile.mjs android`, then `npm run package:android`. | Configuration targets API 26+, with a current Android System WebView. Check microphone and camera permissions in the generated manifest and WebChromeClient. |
-| iOS | On macOS, install Xcode, CocoaPods and Rust iOS targets per Tauri. Run `node scripts/mobile.mjs ios`, then `npm run package:ios`. | Target recent iOS with supported WebKit APIs. The configuration floor of 16 does not establish runtime compatibility. Configure a development team and check the generated Info.plist. |
+| Windows 10/11 x64 | `npm run package:windows` with MinGW-w64 GCC and NSIS 3. Set MINGW_CC and MAKENSIS for nonstandard executable paths. Can cross-build on Linux. | Run Siya-Windows-x64-Setup.exe. It installs under the current user's Programs directory with Start and desktop shortcuts. Quit an existing instance before updating or uninstalling. |
+| Apple silicon and Intel Mac | `npm run package:macos` with Bash and Xcode tools on macOS or rcodesign and zip on Linux. Use RCODESIGN for a custom path. | Pick Siya-Mac-arm64.zip for Apple silicon or Siya-Mac-x64.zip for Intel. Extract the ZIP and move Siya.app to Applications. |
+| Debian/Ubuntu amd64 | `npm run package:linux` with Bash and dpkg-deb. | Run `sudo apt install ./Siya-Linux-amd64.deb` and open Siya from Applications. Install any missing desktop libraries before going offline. |
 
-Generated mobile host projects are local to the SDK and ignored by Git. The script initializes them and adds usage descriptions. Test file picker URIs, save dialogs and OS permission prompts on device before distribution. The app can share out via the Web Share file API if the host supports it. There is no native share extension or Android share receiver yet.
+All outputs go to `release/`. Windows Setup is unsigned. Mac builds use ad hoc signing and lack Apple notarization. OS security checks may block installation. Keep system protection enabled. Obtain a trusted build or compile from reviewed source if blocked.
 
-For a Linux-to-Windows engineering build, install the x86_64-w64-mingw32 GCC and binutils toolchain, then run
+**Controls.** Launch into Orbit. Use the center to add files, or drop them onto the wheel. Lock requests always-on-top. Drag the top grip while unlocked. Use Expand for Studio and Minimize for a badge. Close on Orbit hides the window while preserving work. The tray or menu bar opens each view and can stop the microphone. Launch Siya again if the tray is unavailable. Quit ends the session, so save important work first.
+
+In Settings register a global keyboard shortcut or enable the optional Windows Ctrl + middle click helper. The helper polls only Control and the middle mouse button, never consumes the gesture and stops on disable or quit. A very short click may be missed. Double-space works inside Siya. Login launch is available on Windows and macOS. Window placement, transparency and shortcuts depend on compositor support, especially on Wayland.
+
+## Android
+
+Use Bash, zip, a JDK, Android SDK platform 35 and Build Tools 35.0.0. Set ANDROID_HOME or provide BUILD_TOOLS and ANDROID_JAR. ECJ_JAR optionally selects Eclipse Java compilation. Prepare a private signing key outside the checkout and keep a secure backup for updates.
 
 ```sh
-rustup target add x86_64-pc-windows-gnu
-npm run build
-cargo build --manifest-path apps/native/Cargo.toml --locked --features custom-protocol --target x86_64-pc-windows-gnu
+export SIYA_KEYSTORE="$HOME/siya.p12"
+read -r -s -p "Signing password " SIYA_STOREPASS
+export SIYA_STOREPASS
+# Only for the first build with a new key
+keytool -genkeypair -keystore "$SIYA_KEYSTORE" -alias siya -storepass:env SIYA_STOREPASS -storetype PKCS12 -keyalg RSA -keysize 3072 -validity 10500 -dname "CN=Siya"
+npm run package:android
+unset SIYA_STOREPASS
 ```
 
-Use the executable and WebView2Loader.dll from apps/native/target/x86_64-pc-windows-gnu/debug. This custom-protocol build embeds assets. No development server is needed. Do not disable OS security controls to run an unsigned package. Local toolchains are free. Certificates, notarization and store accounts may cost money. No package here is signed or store validated.
+Open Siya-Android.apk on Android 8+ with a current Android System WebView. The local preview has a test signature. A build signed by another key cannot replace it in place. Export work before changing signatures. The app opens Android's document picker and Create Document sheet. It requests microphone access on demand. No Internet permission or all-files permission is declared. Providers selected by the user may sync files independently. Select a local folder for offline use.
 
-## Desktop controls
+## iPhone and iPad
 
-Use the tray icon or menu for Notch, Orbit, Studio, Stop microphone and Quit. Closing the native window hides it. Quit ends the process and clears in-memory tasks. Save a draft or a copy first. In Settings choose the display, position, lock, global chord and optional Windows Ctrl + middle button listener. When a shortcut cannot register, the old binding remains. Global double-space is deliberately unavailable to protect other apps' input. Restore a missing window using the tray, then Reset window position.
+Use the production web app in Safari, then Share → Add to Home Screen. Open the installed app while online, wait for **Web tools cached** in Privacy and activate English separately if desired. Confirm a cold start in airplane mode. iOS can evict site data. There is no signed IPA in this preview.
 
-The primary platform references are [Tauri tray](https://v2.tauri.app/learn/system-tray/), [window and monitor APIs](https://v2.tauri.app/reference/javascript/api/namespacewindow/), [global shortcut plugin](https://v2.tauri.app/plugin/global-shortcut/) and [Microsoft GetAsyncKeyState](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-getasynckeystate). The mouse listener polls the high bits of the middle button and Control only while enabled. It does not consume Ctrl-drag or record keys. This prototype can miss very short clicks. Secure desktop access failure is a best-effort privacy signal.
+The alternate Tauri 2 project remains under apps/native. Follow the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) with stable Rust. Run `npm run native -- dev` or `npm run native -- build` on a desktop host. For iOS, use macOS, Xcode, CocoaPods and Rust iOS targets, then `node scripts/mobile.mjs ios`, configure the development team and signing, and run `npm run package:ios`. Generated projects are local and ignored. Check microphone descriptions, file access and signing on a real device. These targets are experimental and separate from the Electron and Android installers.
