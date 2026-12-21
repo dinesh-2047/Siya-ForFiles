@@ -1,0 +1,12 @@
+node_modules/
+.next/
+out/
+target/
+gen/
+test-results/
+playwright-report/
+apps/web/public/runtime/
+*.zip
+.env*
+.DS_Store
+tests/fixtures/*.*

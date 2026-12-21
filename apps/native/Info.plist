@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>NSMicrophoneUsageDescription</key><string>Recognize optional local Siya commands while listening is enabled.</string>
+<key>NSCameraUsageDescription</key><string>Scan a document when you choose Take photo.</string>
+<key>NSPhotoLibraryUsageDescription</key><string>Import selected photos for your documents.</string>
+</dict></plist>

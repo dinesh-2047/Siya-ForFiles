@@ -1,0 +1,59 @@
+{
+  "name": "siya",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "dependencies": {
+    "@fontsource-variable/geist": "^5.3.1",
+    "@fontsource/instrument-serif": "^5.3.1",
+    "@tauri-apps/api": "^2.13.0",
+    "@tauri-apps/plugin-autostart": "^2.7.0",
+    "@tauri-apps/plugin-dialog": "^2.9.0",
+    "@tauri-apps/plugin-fs": "^2.8.0",
+    "@tauri-apps/plugin-global-shortcut": "^2.4.1",
+    "@tauri-apps/plugin-opener": "^2.7.3",
+    "@tesseract.js-data/eng": "^1.0.0",
+    "@tesseract.js-data/hin": "^1.0.0",
+    "fflate": "^0.8.4",
+    "idb-keyval": "^6.3.0",
+    "lucide-react": "^1.94.0",
+    "next": "^16.5.3",
+    "pdf-lib": "^1.17.1",
+    "pdfjs-dist": "^5.7.284",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tesseract.js": "^7.0.0",
+    "vosk-browser": "^0.0.8"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@tauri-apps/cli": "^2.13.1",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.5.3",
+    "prettier": "^3.10.3",
+    "sharp": "^0.35.6",
+    "tailwindcss": "^4.3.5",
+    "vitest": "^5.1.2"
+  },
+  "scripts": {
+    "assets": "node scripts/assets.mjs",
+    "voice": "node scripts/voice.mjs",
+    "dev": "node scripts/setup.mjs && next dev apps/web --webpack -p 3000",
+    "build": "node scripts/setup.mjs && next build apps/web --webpack && node scripts/offline.mjs",
+    "start": "node scripts/serve.mjs",
+    "test": "vitest run tests/unit",
+    "e2e": "playwright test",
+    "lint": "eslint apps/web/app packages tests",
+    "native": "cd apps/native && tauri",
+    "fixtures": "node scripts/fixtures.mjs",
+    "package:windows": "npm run native -- build --bundles nsis",
+    "package:linux": "npm run native -- build --bundles deb,appimage",
+    "package:macos": "npm run native -- build --bundles app,dmg",
+    "source": "git archive --format=zip -o Siya-source.zip HEAD",
+    "package:android": "npm run native -- android build --apk",
+    "package:ios": "npm run native -- ios build"
+  }
+}

@@ -1,0 +1,40 @@
+name: Siya checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint && npm test
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: npx playwright install --with-deps chromium
+      - run: npm run fixtures && npm run build
+      - run: |
+          npm start &
+          curl -sSf --retry 10 --retry-connrefused http://localhost:3000/ > /dev/null
+          OFFLINE=1 npm run e2e
+  shell:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: cargo test --lib --locked --manifest-path apps/native/Cargo.toml
+      - run: cargo build --locked --features custom-protocol --manifest-path apps/native/Cargo.toml

@@ -1,0 +1,6 @@
+{
+  "app": {
+    "windows": [{ "title": "Siya", "label": "main", "fullscreen": false, "dragDropEnabled": true }]
+  },
+  "bundle": { "iOS": { "minimumSystemVersion": "16.0" } }
+}

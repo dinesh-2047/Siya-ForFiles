@@ -1,0 +1,22 @@
+# Verification record
+
+Local run on Linux x64 with two CPU equivalents and an 8 GiB container limit. Node 24.22.3, Chromium 156.0.8078.79, Playwright and FFmpeg flite. The production static export was served at the origin root. Browser offline tests disconnect via Playwright after the service worker and the explicitly installed pack are available.
+
+| Check | Observed result |
+| --- | --- |
+| npm run lint, npm run build | Clean lint and static export |
+| npm test | 17 passed. Exact byte boundaries, non-integer targets, page selections, file names, intent clarification, pack rules and ZIP contents |
+| OFFLINE=1 npm run e2e | 16 passed. Includes locked and unlocked Orbit and notch, typed commands, tray parking, 320–1440 px viewport checks, invalid documents, 100 pages and offline actions |
+| Three-file merge | PDF.js independently reopened the download and checked C, A, B content in order and three pages under the ceiling |
+| Generated JPEG-heavy PDF | 296,247 bytes under 500 KB. A 1 KB target was correctly reported as unmet |
+| Offline OCR | Read LOCAL DOCUMENT from the generated PNG, added a visual date mark in preview, merged and downloaded offline |
+| Voice | Two synthetic positive trials and one unrelated utterance in the full run. Two wakes, one recognized “open Studio”, no wake from “hello friend”. Empty tray stayed open after 10 seconds. Locked tray retained the original file and 200 KB. One observed warm wake took about 1.36 s from scheduled audio onset to visible notch. Initial model loading and audio pre-roll took about 9.3 s through first visible wake. Small synthetic sample, no human accuracy or latency claim. No isolated model memory measurement. |
+| Windows | Cargo check and cross-linked x86_64-pc-windows-gnu custom-protocol development build. No Windows execution or installer validation. Native tests are provided for a compatible host. |
+
+## Physical acceptance still required
+
+1. Start the extracted Windows build with current WebView2. Confirm no microphone request on launch, icon activation or file drop. Enable English and opt into Hey Siya. Collapse to the top tab, disconnect the network and focus Explorer. Say only “Hey Siya” with a consented speaker. Time detection separately from model startup. Check six tools, Add files, Lock and Collapse before silence expires. Wait ten seconds, press Lock, choose Compress, drop a PDF and preview at 200 KB. Repeat the wake with the locked tray intact.
+2. Try unrelated conversations, accents, a noisy room, mute, unplug, denied access, power changes, sleep, lock, unlock, tray stop and explicit quit. Confirm device release. Record failures and peak memory, without private input names, transcripts or recordings. Monitor requests while listening and exporting.
+3. Repeat the README journey from three real Explorer folders using global Ctrl + middle, then the icon and in-app double-space. Check a normal typing surface, IME, an editor and password input. Check conflict recovery, Ctrl-drag copy, secondary displays, 200% DPI, disconnect, preview cancellation, low disk and read-only directories. Check output bytes, order and link/form behavior in another PDF reader.
+4. On macOS try Finder, the menu bar and displays with and without a cutout. On Linux test X11 and Wayland separately. On Android and iOS test two picker visits, camera, rotation, backgrounding, foreground recovery, microphone release and save/share. Responsive browser results cannot establish native device behavior.
+5. Use representative Office files with formulas, images, links and embedded fonts. Open copies in the original application. Review every page of a completed pack, including faint marks, dimensional checks and minimum sizes. Treat unverified paths as experimental.
