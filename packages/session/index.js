@@ -15,6 +15,7 @@ export const defaults = {
   sound: false,
   shortcut: 'CommandOrControl+Shift+Space',
   mouse: true,
+  wakeKey: 'Space',
   globalMouse: false,
   globalKey: false,
   size: 510,
