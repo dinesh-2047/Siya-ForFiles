@@ -1,0 +1,80 @@
+name: Prepare iOS developer download
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Empty draft prerelease targeting an iOS-tested commit
+        type: string
+        required: true
+        default: v0.2.1-ios-preview
+permissions:
+  contents: read
+concurrency:
+  group: ios-developer-download
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      sha: ${{ steps.verify.outputs.sha }}
+    steps:
+      - name: Check the draft and the iOS simulator result
+        id: verify
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-ios-preview$ ]]
+          sha=$(gh release view "$TAG" --json isDraft,isPrerelease,targetCommitish,assets --jq 'select(.isDraft and .isPrerelease and (.assets|length==0))|.targetCommitish')
+          [[ "$sha" =~ ^[0-9a-f]{40}$ ]]
+          gh api "repos/$GH_REPO/actions/workflows/ios.yml/runs?head_sha=$sha&status=success&branch=main" --jq '.workflow_runs[0].head_sha' | grep -Fx "$sha"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.verify.outputs.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci && npm run package:ios
+      - name: Bundle the prebuilt project
+        run: |
+          cd build
+          test -s Siya-iOS/Siya.xcodeproj/project.pbxproj
+          test -s Siya-iOS/web/index.html
+          test -s Siya-iOS/web/runtime/english.tar.gz
+          zip -qr Siya-iOS-Xcode.zip Siya-iOS
+          unzip -tq Siya-iOS-Xcode.zip
+          sha256sum Siya-iOS-Xcode.zip > SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: xcode-project
+          compression-level: 0
+          retention-days: 2
+          path: |
+            build/Siya-iOS-Xcode.zip
+            build/SHA256SUMS.txt
+  attach:
+    needs: prepare
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: xcode-project
+      - name: Attach verified project to the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ inputs.tag }}
+          SHA: ${{ needs.prepare.outputs.sha }}
+        run: |
+          test "$(gh release view "$TAG" --json isDraft,isPrerelease,targetCommitish,assets --jq 'select(.isDraft and .isPrerelease and (.assets|length==0))|.targetCommitish')" = "$SHA"
+          sha256sum -c SHA256SUMS.txt
+          gh release upload "$TAG" Siya-iOS-Xcode.zip SHA256SUMS.txt
