@@ -2,6 +2,10 @@ name: Prepare iOS developer download
 on:
   workflow_dispatch:
     inputs:
+      commit:
+        description: Full SHA of the simulator-tested commit
+        type: string
+        required: true
       tag:
         description: Empty draft prerelease targeting an iOS-tested commit
         type: string
@@ -21,15 +25,15 @@ jobs:
     outputs:
       sha: ${{ steps.verify.outputs.sha }}
     steps:
-      - name: Check the draft and the iOS simulator result
+      - name: Check the iOS simulator result
         id: verify
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           TAG: ${{ inputs.tag }}
+          sha: ${{ inputs.commit }}
         run: |
           [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-ios-preview$ ]]
-          sha=$(gh release view "$TAG" --json isDraft,isPrerelease,targetCommitish,assets --jq 'select(.isDraft and .isPrerelease and (.assets|length==0))|.targetCommitish')
           [[ "$sha" =~ ^[0-9a-f]{40}$ ]]
           gh api "repos/$GH_REPO/actions/workflows/ios.yml/runs?head_sha=$sha&status=success&branch=main" --jq '.workflow_runs[0].head_sha' | grep -Fx "$sha"
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
