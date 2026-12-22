@@ -12,7 +12,7 @@ export function gestures(config, open) {
     const p = config()
     if (
       !p.enabled ||
-      e.code !== (p.wakeKey || 'Space') ||
+      e.code !== 'Space' ||
       e.repeat ||
       e.altKey ||
       e.metaKey ||

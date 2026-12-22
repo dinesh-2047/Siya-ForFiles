@@ -15,7 +15,6 @@ function init() {
   else if (process.env.NODE_ENV === 'production' && 'serviceWorker' in navigator) {
     navigator.serviceWorker
       .register('/sw.js')
-      .then(() => navigator.storage?.persist?.())
       .then(() => navigator.serviceWorker.ready)
       .then(() => update({ offline: true }))
       .catch(() => update({ offline: false }))
@@ -77,9 +76,6 @@ function init() {
     },
     dragover: (e) => {
       e.preventDefault()
-      const s = read()
-      if (e.ctrlKey && e.dataTransfer.types.includes('Files') && s.view !== 'orbit' && !s.dialog)
-        view('orbit', { pos: [e.clientX, e.clientY] })
       if (e.dataTransfer.types.includes('Files') && !read().dragging) update({ dragging: true })
     },
     dragleave: (e) => {
