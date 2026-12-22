@@ -475,19 +475,7 @@ function SettingsPanel() {
           ? 'Global gestures require opt-in. Double-space always stays inside Siya.'
           : 'In a browser, gestures and pinning work on this page only. The desktop shell adds a tray and system shortcuts.'}
       </p>
-      {check('enabled', 'Double-tap wake key inside Siya')}
-      <label>
-        Wake key (click, then press a key)
-        <input
-          readOnly
-          value={p.wakeKey || 'Space'}
-          onKeyDown={(e) => {
-            if (['Tab', 'Escape'].includes(e.key)) return
-            e.preventDefault()
-            preferences({ wakeKey: e.code })
-          }}
-        />
-      </label>
+      {check('enabled', 'Double-space inside Siya')}
       <label>
         Tap interval · {p.interval} ms
         <input
@@ -513,7 +501,7 @@ function SettingsPanel() {
         <Mic size={17} /> Microphone & Hey Siya
       </button>
       <details>
-        <summary>Customize Orbit and controls</summary>
+        <summary>Controls and Orbit</summary>
         {check('mouse', 'Ctrl + middle click')}
         {check('wheel', 'Ctrl + scroll to cycle Orbit tools')}
         {check('left', 'Left-handed layout')}
@@ -568,7 +556,7 @@ function SettingsPanel() {
           <button onClick={() => bridge.shortcut(p.shortcut)}>Register shortcut</button>
           <button onClick={() => bridge.shortcut('')}>Disable shortcut</button>
           <button onClick={() => bridge.mouse(!p.globalMouse)}>
-            {p.globalMouse ? 'Disable' : 'Enable'} Windows Ctrl + drag files / middle click
+            {p.globalMouse ? 'Disable' : 'Enable'} Windows system Ctrl + middle click
           </button>
           <button onClick={() => bridge.autostart()}>Toggle launch at login</button>
         </>
