@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { binaries, platforms } from '../../apps/site/releases.mjs'
+import { binaries, platforms, iosProject } from '../../apps/site/releases.mjs'
 test('The public site only contains docs and downloads', async ({ page }) => {
   const errors = []
   page.on('pageerror', (error) => errors.push(error.message))
@@ -11,8 +11,10 @@ test('The public site only contains docs and downloads', async ({ page }) => {
     for (const [, file] of p.packages) {
       await expect(page.locator('.cards a[href="' + binaries + file + '"]')).toHaveCount(1)
     }
+  await expect(page.locator('.project-link')).toHaveAttribute('href', iosProject)
   await page.getByRole('link', { name: 'Read docs' }).click()
   await expect(page.getByRole('heading', { name: 'Documentation' })).toBeVisible()
+  await expect(page.locator('#install a[href="' + iosProject + '"]')).toBeVisible()
   await page.locator('aside [href="#merge"]').click()
   await expect(page).toHaveURL(/#merge$/)
   await page.getByRole('link', { name: 'Back to downloads' }).click()
@@ -65,7 +67,8 @@ for (const [ua, os, width] of [
         binaries + platforms.find((p) => p.id === os).packages[0][1],
       )
     await page.locator('#switch').click()
-    await expect(popup.locator('a')).toHaveCount(5)
+    await expect(popup.locator('a[data-os]')).toHaveCount(5)
+    await expect(popup.locator('[href="/docs#ios"]')).toBeVisible()
     await expect(popup).toBeVisible()
     expect(await page.evaluate(() => document.body.scrollWidth)).toBeLessThanOrEqual(width)
     await page.keyboard.press('Escape')

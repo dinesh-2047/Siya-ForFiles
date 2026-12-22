@@ -56,6 +56,6 @@ if ($('#systems')) {
     } else primary.href = link.href
   } else if (system === 'ios') {
     primary.href = '/docs#ios'
-    primary.querySelector('span').textContent = 'iOS availability'
+    primary.querySelector('span').textContent = 'iPhone & iPad setup'
   }
 }

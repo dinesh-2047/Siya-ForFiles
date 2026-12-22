@@ -1,4 +1,4 @@
-import { repo, version, binaries } from './releases.mjs'
+import { repo, version, binaries, iosProject, iosFiles } from './releases.mjs'
 export const sections = [
   [
     'install',
@@ -9,7 +9,9 @@ export const sections = [
  <h3 id="linux">Linux</h3><p>For 64-bit Debian or Ubuntu on Intel or AMD, open a terminal in your download folder and run the following command. Install any missing system libraries before disconnecting.</p>
  <pre><code>sudo apt install ./Siya-Linux-amd64.deb</code></pre>
  <h3 id="android">Android</h3><p>Use Android 8 or later with an updated Android System WebView. Open the downloaded APK in Files and follow the system installer. Choose local documents in the file picker. A preview signed with a different key cannot update an existing installation in place. Export your work before switching builds.</p>
- <h3 id="ios">iPhone and iPad</h3><p>There is no signed iOS or iPadOS installer yet. Developers can build the offline target on a Mac using Xcode and Apple signing. See the <a href="${repo}/blob/main/docs/BUILD.md#iphone-and-ipad">build instructions</a>.</p>`,
+ <h3 id="ios">iPhone and iPad</h3><p>The iOS 17+ developer preview includes the offline app and its local assets. You need a Mac with Xcode and an Apple signing team. There is no signed IPA or direct installation from Safari.</p>
+ <ol><li>On your Mac, <a href="${iosProject}">download the Xcode project</a>, check its <a href="${iosFiles}SHA256SUMS.txt">SHA-256 checksum</a> and extract the ZIP.</li><li>Open <code>Siya.xcodeproj</code>. Choose the Siya target and open Signing &amp; Capabilities. Select your team and a unique bundle identifier.</li><li>Choose your connected iPhone or iPad and press Run. After installation you can launch Siya without a connection.</li></ol>
+ <p>The iPhone simulator merged two sample documents. Physical devices, microphone permissions and Files exports still need testing.</p>`,
   ],
   [
     'verify',

@@ -16,7 +16,7 @@ import {
   FileCheck2,
   ArrowLeft,
 } from 'lucide-react'
-import { repo, version, release, binaries, platforms } from './releases.mjs'
+import { repo, version, release, binaries, platforms, iosProject } from './releases.mjs'
 import { guide, sections } from './guide.mjs'
 const out = 'apps/site/out/'
 mkdirSync(out + 'docs', { recursive: true })
@@ -73,7 +73,7 @@ const faq = [
   ],
   [
     'Can I install it on an iPhone or iPad?',
-    'There is no signed iOS or iPadOS download yet. The Android APK works only on Android. See the <a href="/docs#ios">iOS build notes</a> for the developer option.',
+    'You can build the app for iOS or iPadOS 17+ with a Mac, Xcode and an Apple signing team. The developer ZIP includes the offline tools. There is no direct installation from Safari. See the <a href="/docs#ios">iPhone and iPad guide</a>.',
   ],
   [
     'Why does my device show a security warning?',
@@ -90,7 +90,7 @@ const hero = `
    <div class="picker">
     <div class="split"><a class="primary" href="#downloads" id="main-download">${icon(Download, 20)}<span>Download Siya</span></a>
      <button id="switch" aria-label="Choose a different platform" aria-controls="systems" aria-expanded="false" hidden>${icon(ChevronDown, 19)}</button></div>
-    <div id="systems" hidden>${osLinks}</div>
+    <div id="systems" hidden>${osLinks}<a href="/docs#ios">${mark('apple')}iPhone &amp; iPad setup${icon(ArrowRight, 16)}</a></div>
    </div>
    <a class="secondary" href="/docs">${icon(BookOpen, 19)}Read docs</a>
   </div>
@@ -109,6 +109,11 @@ const hero = `
  </article>`,
    )
    .join('')}</div>
+ <div class="apple-project">
+  ${mark('apple', 26)}
+  <div><h3>iPhone &amp; iPad <span>Developer preview</span></h3><p>Requires a Mac with Xcode and Apple signing. <a href="/docs#ios">Setup guide</a></p></div>
+  <a class="project-link" href="${iosProject}">${icon(Download, 17)} Download Xcode project</a>
+ </div>
  <div class="after"><p>${icon(ShieldCheck, 18)}Preview builds may trigger system warnings. <a href="/docs#verify">Installation help</a></p><a href="${binaries}SHA256SUMS.txt">${icon(FileCheck2, 16)} SHA-256 checksums</a></div>
 </section>
 <section class="wrap faq" id="faq"><div><h2>Common questions</h2><a class="text-link" href="/docs">Explore the docs ${icon(ArrowRight, 17)}</a></div>

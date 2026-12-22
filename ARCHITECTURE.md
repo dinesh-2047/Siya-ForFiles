@@ -11,6 +11,7 @@ For the installed apps, Next.js exports a shared static client. Electron serves 
 | apps/site | Public downloads, platform selection and documentation |
 | apps/web | Shell, offline manifest, event routing, native feature detection and original artwork |
 | apps/desktop | Electron main process, isolated preload, tray, pointer hit regions, file writes and Windows gesture helper |
+| apps/ios | SwiftUI host, local WebKit scheme, bounded output transfer and Files export |
 | apps/android | Java Activity, asset interception, permission handling and document picker |
 | apps/native | One Tauri window, optional desktop tray, global shortcut, login integration, file dialogs and Windows mouse adapter |
 | packages/ui | Shared React views, signature canvas, comparison, application rules and settings |

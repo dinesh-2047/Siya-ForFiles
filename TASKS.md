@@ -1,8 +1,8 @@
 # Delivery checklist
 
-- **Implemented and tested** — Packaged Linux offline merge, export and synthetic voice, static web and PWA production build, shared quick surfaces, three-file paths, scoped shortcuts, offline local tools and synthetic Vosk wake tests. See [results](docs/TESTING.md).
+- **Implemented and tested** — Packaged Linux offline merge, export and synthetic voice, iPhone simulator merge, downloads and docs site, local browser test harness, shared quick surfaces, three-file paths, scoped shortcuts, offline local tools and synthetic Vosk wake tests. See [results](docs/TESTING.md).
 - **Implemented but unverified** — Windows, macOS and Android runtime behavior, desktop tray and gestures, mobile bridges and advanced document paths. See [matrix](docs/CAPABILITIES.md).
-- **Blocked with a specific reason** — Physical microphone and native runtime checks need the target OS, hardware and SDKs. iOS compilation requires Xcode and Apple signing. Public desktop distribution requires trusted signing credentials.
+- **Blocked with a specific reason** — Physical microphone and native runtime checks need the target OS, hardware and SDKs. Physical iOS deployment needs Apple signing. Public desktop distribution requires trusted signing credentials.
 - **Unsupported with a working alternative** — Use local pickers, explicit drafts, archive copies, in-app gestures and local Office export for the gaps described in the matrix.
 
 ## Follow-up engineering

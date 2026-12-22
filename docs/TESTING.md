@@ -25,6 +25,10 @@ The preview built from d5e7d3b passed the packaging checks below. Both Mac ZIPs 
 
 Run the browser suite first to generate wake.wav. Then run `npm run package:linux` followed by `xvfb-run -a node scripts/test-desktop.mjs` in an isolated test environment. The automation uses a temporary profile, synthetic microphone and a test-only no-sandbox flag. No installer disables sandboxing. To check archives after building all targets on Linux with Python 3.11 or newer, run `python3 scripts/verify-bundles.py`. Android signing verification also runs during packaging.
 
+## iOS developer preview
+
+The [iPhone simulator run](https://github.com/dinesh-2047/Siya-ForFiles/actions/runs/50919875170) built the SwiftUI app and launched the local client. It opened Orbit, switched to the notch, added two sample PDFs and merged them. The result showed two pages and 1,767 bytes. Xcode also built the iOS device target with signing disabled. This does not validate a physical device, Files export or microphone access.
+
 ## Physical acceptance still required
 
 1. Start the installed Windows application. Confirm no microphone request on launch, icon activation or file drop. Enable English and opt into Hey Siya. Collapse to the top tab, disconnect the network and focus Explorer. Say only “Hey Siya” with a consented speaker. Time detection separately from model startup. Check six tools, Add files, Lock and Collapse before silence expires. Wait ten seconds, press Lock, choose Compress, drop a PDF and preview at 200 KB. Repeat the wake with the locked tray intact.

@@ -31,3 +31,6 @@ export const platforms = [
     packages: [['.apk', 'Siya-Android.apk']],
   },
 ]
+
+export const iosFiles = repo + '/releases/download/v0.2.1-ios-preview/'
+export const iosProject = iosFiles + 'Siya-iOS-Xcode.zip'

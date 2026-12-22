@@ -10,6 +10,7 @@ Siya is an offline document toolkit for Windows, macOS, Linux and Android. Insta
 | macOS 13 or newer | [Apple silicon](https://github.com/dinesh-2047/Siya-ForFiles/releases/download/v0.2.0/Siya-Mac-arm64.zip) · [Intel](https://github.com/dinesh-2047/Siya-ForFiles/releases/download/v0.2.0/Siya-Mac-x64.zip) |
 | Linux amd64 | [Debian or Ubuntu](https://github.com/dinesh-2047/Siya-ForFiles/releases/download/v0.2.0/Siya-Linux-amd64.deb) |
 | Android 8+ | [Download APK](https://github.com/dinesh-2047/Siya-ForFiles/releases/download/v0.2.0/Siya-Android.apk) |
+| iOS and iPadOS 17+ | [Xcode project for Mac](https://github.com/dinesh-2047/Siya-ForFiles/releases/download/v0.2.1-ios-preview/Siya-iOS-Xcode.zip) · Requires Apple signing |
 
 Windows is unsigned, Mac builds have ad hoc signatures without notarization, and Android uses a preview signing key. Keep OS security controls enabled. No signed iOS release is available yet. See the [installation guide](docs/BUILD.md), [capability matrix](docs/CAPABILITIES.md) and [test results](docs/TESTING.md).
 
